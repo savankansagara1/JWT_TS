@@ -7,17 +7,19 @@ type RegisterPayload = {
   user_name: string;
   email: string;
   password: string;
+  captcha?: string;
 };
 
 // Login function
-export const loginUser = async (email, password) => {
+export const loginUser = async (email, password, captcha) => {
   try {
     const response = await fetch(`${API_BASE_URL}/auth/signin`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ email, password }),
+      credentials: 'include', // Include cookies for session
+      body: JSON.stringify({ email, password, captcha }),
     });
 
     const data = await response.json();
@@ -35,14 +37,15 @@ export const loginUser = async (email, password) => {
 };
 
 // Register function
-export const registerUser = async ({ first_name, last_name, user_name, email, password }: RegisterPayload) => {
+export const registerUser = async ({ first_name, last_name, user_name, email, password, captcha }: RegisterPayload) => {
   try {
     const response = await fetch(`${API_BASE_URL}/auth/signup`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ first_name, last_name, user_name, email, password }),
+      credentials: 'include', // Include cookies for session
+      body: JSON.stringify({ first_name, last_name, user_name, email, password, captcha }),
     });
 
     const data = await response.json();

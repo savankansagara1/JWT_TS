@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { loginUser } from '../services/Authservices';
+import { useNavigate } from 'react-router-dom';
 
 const Login = () => {
   // Simple state for form inputs
@@ -8,6 +9,8 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [imageCaptcha, setImageCaptcha] = useState("");
+  const [textCaptcha, setTextCaptcha] = useState("");
 
   // Handle login
   const handleLogin = async (e) => {
@@ -16,11 +19,12 @@ const Login = () => {
     setError('');
     setSuccess('');
 
-    const result = await loginUser(email, password);
+    const result = await loginUser(email, password, textCaptcha);
     
     if (result.success) {
       setSuccess('Login successful! Token saved.');
       console.log('Logged in:', result.data);
+        window.location.href = "/";
       
     } else {
       setError(result.error);
@@ -28,6 +32,38 @@ const Login = () => {
     
     setLoading(false);
   };
+
+
+   const fetchCaptcha = async () => {
+    try {
+      const response = await fetch("http://localhost:3000/api/auth/captcha", {
+        credentials: 'include', // Include cookies for session
+      });
+      // const data = await response.json();
+      // setImageCaptcha(response.url);
+      const data = await response.json();
+      console.log(data.image);
+      const img = `data:image/svg+xml;base64,${btoa(data.image)}`;
+      setImageCaptcha(img);
+      
+      // console.log(response);
+      
+      console.log(imageCaptcha);
+      
+    } catch (error) {
+      console.error("Error fetching captcha:", error);
+    }
+  };
+
+    const refreshCaptcha = function () {
+    fetchCaptcha();
+  };
+
+  // Fetch captcha on mount
+  useEffect(() => {
+    fetchCaptcha();
+  }, []);
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -73,6 +109,30 @@ const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
+                {imageCaptcha && (
+              <div className="mt-4">
+                <img
+                  src={imageCaptcha}
+                  alt="captcha"
+                  className="w-full h-24 object-contain rounded-md border"
+                />
+                <button
+                  type="button"
+                  onClick={refreshCaptcha}
+                  className="mt-2 text-sm text-indigo-600 hover:text-indigo-800"
+                >
+                  Refresh Captcha
+                </button>
+              </div>
+            )}
+            <input
+              type="text"
+              required
+              className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm mt-4"
+              placeholder="Enter captcha text"
+              value={textCaptcha}
+              onChange={(e) => setTextCaptcha(e.target.value)}
+            />
             </div>
           </div>
 

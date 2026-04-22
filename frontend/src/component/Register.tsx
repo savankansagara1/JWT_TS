@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { registerUser } from '../services/Authservices';
 
 
@@ -12,6 +12,38 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [imageCaptcha, setImageCaptcha] = useState("");
+  const [textCaptcha, setTextCaptcha] = useState("");
+
+
+    const fetchCaptcha = async () => {
+    try {
+      const response = await fetch("http://localhost:3000/api/auth/captcha", {
+        credentials: 'include', // Include cookies for session
+      });
+      // const data = await response.json();
+      // setImageCaptcha(response.url);
+      const data = await response.json();
+      console.log(data.image);
+      const img = `data:image/svg+xml;base64,${btoa(data.image)}`;
+      setImageCaptcha(img);
+      
+      // console.log(response);
+      
+      console.log(imageCaptcha);
+      
+    } catch (error) {
+      console.error("Error fetching captcha:", error);
+    }
+  };
+
+  const refreshCaptcha = function () {
+    fetchCaptcha();
+  };
+
+  useEffect(() => {
+    fetchCaptcha();
+  }, []);
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -19,7 +51,7 @@ const Register = () => {
     setError('');
     setSuccess('');
 
-    const result = await registerUser({ first_name: fname, last_name: lname, user_name: username, email: email, password: password });
+    const result = await registerUser({ first_name: fname, last_name: lname, user_name: username, email: email, password: password, captcha: textCaptcha });
     
     if (result.success) {
       setSuccess('Registration successful! Please login.');
@@ -29,6 +61,8 @@ const Register = () => {
       setUsername('');
       setEmail('');
       setPassword('');
+
+        window.location.href = "/";
     } else {
       setError(result.error);
     }
@@ -40,7 +74,7 @@ const Register = () => {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+<h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
             Create new account
           </h2>
         </div>
@@ -98,6 +132,30 @@ const Register = () => {
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+            />
+            {imageCaptcha && (
+              <div className="mt-4">
+                <img
+                  src={imageCaptcha}
+                  alt="captcha"
+                  className="w-full h-24 object-contain rounded-md border"
+                />
+                <button
+                  type="button"
+                  onClick={refreshCaptcha}
+                  className="mt-2 text-sm text-indigo-600 hover:text-indigo-800"
+                >
+                  Refresh Captcha
+                </button>
+              </div>
+            )}
+            <input
+              type="text"
+              required
+              className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm mt-4"
+              placeholder="Enter captcha text"
+              value={textCaptcha}
+              onChange={(e) => setTextCaptcha(e.target.value)}
             />
           </div>
 

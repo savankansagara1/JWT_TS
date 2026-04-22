@@ -1,6 +1,5 @@
 import dotenv from "dotenv"
 
-
 dotenv.config()
 import mysql,{Pool} from "mysql2/promise";
 

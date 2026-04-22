@@ -5,6 +5,8 @@ import { ResultSetHeader, RowDataPacket } from "mysql2/";
 import { JwtPayload, User } from "../types";
 import jwt from "jsonwebtoken";
 import config from "../config/auth.config";
+import svgCaptcha from "svg-captcha";
+import session from "express-session";
 
 async function signUp(req: Request, res: Response) {
   try {
@@ -93,4 +95,18 @@ console.log(token);
   }
 }
 
-export { signUp, signIn };
+async function captchaGenerate(req:Request,res:Response) {
+   const captcha = svgCaptcha.create({
+    size: 4,        // length of captcha
+    noise: 2,       // number of noise lines
+    color: true,    // colored text
+    background: '#f0f0f0'
+  });
+  
+  // Store the answer in the session for later verification
+  (req.session as any).captcha = captcha.text; 
+  
+  res.status(200).json({ image: captcha.data, text: (req.session as any).captcha });
+}
+
+export { signUp, signIn, captchaGenerate };
